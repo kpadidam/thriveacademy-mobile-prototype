@@ -1,1 +1,0 @@
-# thriveacademy-mobile-prototype
