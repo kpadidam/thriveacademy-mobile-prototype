@@ -5916,7 +5916,8 @@ if (window.parent !== window) {
     overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
     -webkit-overflow-scrolling:touch;
   }
-  .screen-scroll.no-tabs{bottom:0;}
+  .screen-scroll.no-tabs,
+  .phone-body.no-tabs .screen-scroll { bottom: 0; }
   .screen-scroll::-webkit-scrollbar{display:none;}
 
   /* Top bar */
@@ -8902,14 +8903,23 @@ function render() {
   else if (state.screen === 'notifications') { html = renderNotifications(); state.tab = 'profile'; showTabs = false; }
   else if (state.screen === 'course-detail') { html = renderCourseDetail(); state.tab = 'courses'; }
   else if (state.screen === 'lesson') { html = renderLesson(); state.tab = 'courses'; showTabs = false; }
-  else if (state.screen === 'community-home') { html = renderCommunityHome(); state.tab = 'communities'; }
-  else if (state.screen === 'community-feed') { html = renderCommunityFeed(); state.tab = 'communities'; }
-  else if (state.screen === 'community-leaderboard') { html = renderCommunityLeaderboard(); state.tab = 'communities'; }
-  else if (state.screen === 'community-space') { html = renderCommunitySpace(); state.tab = 'communities'; }
+  // Inside-community screens: drawer takes full control, bottom tabs hide
+  else if (state.screen === 'community-home') { html = renderCommunityHome(); state.tab = 'communities'; showTabs = false; }
+  else if (state.screen === 'community-feed') { html = renderCommunityFeed(); state.tab = 'communities'; showTabs = false; }
+  else if (state.screen === 'community-leaderboard') { html = renderCommunityLeaderboard(); state.tab = 'communities'; showTabs = false; }
+  else if (state.screen === 'community-space') { html = renderCommunitySpace(); state.tab = 'communities'; showTabs = false; }
   else html = renderHome();
 
   $('#screen-host').innerHTML = html;
   $('#tabbar-host').innerHTML = showTabs ? renderTabbar() : '';
+
+  // Toggle .no-tabs on the phone body so screen-scroll reclaims the 64px
+  // that was reserved for the tab bar.
+  const phoneBody = document.getElementById('phoneBody');
+  if (phoneBody) {
+    phoneBody.classList.toggle('no-tabs', !showTabs);
+  }
+
   updateRoute();
 }
 
